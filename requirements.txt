@@ -1,2 +1,7 @@
 streamlit
 pandas
+matplotlib.pyplot
+seaborn
+google.colab 
+sklearn.metrics
+joblib
