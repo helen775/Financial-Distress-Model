@@ -75,6 +75,7 @@ with t1:
     st.plotly_chart(fig, use_container_width=True)
     st.caption("Red increases estimated risk and green reduces it relative to training-average financial ratios.")
 
+
 # TAB 2: COMPANY COMPARISON
 with t2:
     st.header("Compare Companies")
@@ -86,13 +87,18 @@ with t2:
     c1.metric("Estimated Risk", f"{df.loc[a, 'Risk']:.1f}%")
     c2.metric("Estimated Risk", f"{df.loc[b, 'Risk']:.1f}%")
 
-    c1.caption(f"Fiscal Year: {int(df.loc[a, 'Fiscal_Year'])}")
-c2.caption(f"Fiscal Year: {int(df.loc[b, 'Fiscal_Year'])}")
+    c1.caption(f"Fiscal Year: {df.loc[a, 'Fiscal_Year']}")
+    c2.caption(f"Fiscal Year: {df.loc[b, 'Fiscal_Year']}")
 
-    comparison = pd.DataFrame({"Financial Ratio": names, "Company 1": [format_ratio(f, df.loc[a, f]) for f in features], "Company 2": [format_ratio(f, df.loc[b, f]) for f in features]})
+    comparison = pd.DataFrame({
+        "Financial Ratio": names,
+        "Company 1": [format_ratio(f, df.loc[a, f]) for f in features],
+        "Company 2": [format_ratio(f, df.loc[b, f]) for f in features]
+    })
 
     st.dataframe(comparison, hide_index=True)
-    st.bar_chart(df.loc[[a, b], "Risk"], color="#64748b")
+    st.bar_chart(df.loc[[a, b], "Risk"])
+
 
 # TAB 3: RISK RANKINGS
 with t3:
