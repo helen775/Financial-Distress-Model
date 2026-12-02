@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 import joblib
@@ -17,7 +18,7 @@ scaler = joblib.load("scaler.pkl")
 features = joblib.load("features.pkl")
 threshold = joblib.load("threshold.pkl")
 
-# Calculate predicted probabilities for all companies
+# Calculate predicted probabilities
 df["Risk"] = model.predict_proba(scaler.transform(df[features]))[:, 1] * 100
 df["Company"] = df["Company_Name"] + " (" + df["Company_ID"].astype(str) + ")"
 df = df.set_index("Company").sort_index()
@@ -25,14 +26,14 @@ df = df.set_index("Company").sort_index()
 # Financial ratio names
 names = ["Return on Assets", "EBIT / Assets", "Retained Earnings / Assets", "Liabilities / Assets", "Current Ratio", "Working Capital / Assets", "Cash Flow / Assets", "Asset Turnover"]
 
-# Display ratios as percentages or multiples
+# Format financial ratios
 def format_ratio(feature, value):
     if feature in ["Current_Ratio", "Asset_Turnover"]:
         return f"{value:.2f}x"
     return f"{value:.1%}"
 
 # Create tabs
-t1, t2, t3, t4, t5, t6, t7 = st.tabs(["Dashboard", "Company Comparison", "Risk Rankings", "Ratio Analysis", "Model Results", "Methodology", "Source Code"])
+t1, t2, t3, t4, t5 = st.tabs(["Dashboard", "Company Comparison", "Model Results", "Methodology", "Source Code"])
 
 # TAB 1: DASHBOARD
 with t1:
@@ -65,7 +66,7 @@ with t1:
 
     st.subheader("Risk Contribution Analysis")
 
-    # Contribution of each ratio to predicted log-odds
+    # Calculate each ratio's contribution to log-odds
     scaled = scaler.transform(df.loc[[company], features])[0]
     contributions = pd.DataFrame({"Ratio": names, "Contribution": scaled * model.coef_[0]})
     contributions["Positive"] = contributions["Contribution"] > 0
@@ -74,7 +75,6 @@ with t1:
     fig.update_layout(showlegend=False, xaxis_title="Contribution to Log-Odds")
     st.plotly_chart(fig, use_container_width=True)
     st.caption("Red increases estimated risk and green reduces it relative to training-average financial ratios.")
-
 
 # TAB 2: COMPANY COMPARISON
 with t2:
@@ -96,59 +96,25 @@ with t2:
         "Company 2": [format_ratio(f, df.loc[b, f]) for f in features]
     })
 
-    st.dataframe(comparison, hide_index=True)
-    st.bar_chart(df.loc[[a, b], "Risk"])
+    st.dataframe(comparison, hide_index=True, use_container_width=True)
 
-
-# TAB 3: RISK RANKINGS
+# TAB 3: MODEL RESULTS
 with t3:
-    st.header("Company Risk Rankings")
-
-    year = st.selectbox("Fiscal Year", sorted(df["Fiscal_Year"].unique(), reverse=True))
-    order = st.radio("Rank By", ["Highest Risk", "Lowest Risk"], horizontal=True)
-    count = st.slider("Number of Companies", 5, 50, 10)
-
-    ranked = df[df["Fiscal_Year"] == year]
-    ranked = ranked.sort_values("Risk", ascending=(order == "Lowest Risk")).head(count)
-
-    st.dataframe(ranked[["Company_Name", "Fiscal_Year", "Risk"]].round(2), hide_index=True)
-    st.bar_chart(ranked["Risk"], color="#64748b")
-    st.caption("Rankings are based on estimated probabilities, not actual future stock returns.")
-
-# TAB 4: FINANCIAL RATIO ANALYSIS
-with t4:
-    st.header("Financial Ratio Analysis")
-
-    ratio = st.selectbox("Select Financial Ratio", features, format_func=lambda f: names[features.index(f)])
-
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Mean", format_ratio(ratio, df[ratio].mean()))
-    c2.metric("Median", format_ratio(ratio, df[ratio].median()))
-    c3.metric("Standard Deviation", format_ratio(ratio, df[ratio].std()))
-
-    st.subheader("Financial Ratio Distribution")
-    st.plotly_chart(px.histogram(df, x=ratio, nbins=50, color_discrete_sequence=["#64748b"]), use_container_width=True)
-
-    st.subheader("Financial Ratio vs. Estimated Risk")
-    st.plotly_chart(px.scatter(df, x=ratio, y="Risk", hover_name="Company_Name", opacity=0.5, color_discrete_sequence=["#22c55e"]), use_container_width=True)
-
-    st.caption("These charts show relationships with model-estimated risk, not actual future declines or causal effects.")
-
-# TAB 5: MODEL RESULTS
-with t5:
     st.header("Logistic Regression Results")
 
-    metrics = {"Accuracy": "60.34%", "Precision": "49.73%", "Recall": "59.33%", "F1 Score": "0.5411", "ROC-AUC": "0.6307", "Baseline Accuracy": "60.59%"}
+    metrics = {
+        "Accuracy": "60.34%",
+        "Precision": "49.73%",
+        "Recall": "59.33%",
+        "F1 Score": "0.5411",
+        "ROC-AUC": "0.6307",
+        "Baseline Accuracy": "60.59%"
+    }
 
     cols = st.columns(3)
 
     for i, (name, value) in enumerate(metrics.items()):
         cols[i % 3].metric(name, value)
-
-    st.subheader("Model vs. Baseline")
-
-    results = pd.DataFrame({"Logistic Regression": [60.34, 59.33], "Baseline": [60.59, 0]}, index=["Accuracy", "Recall"])
-    st.bar_chart(results, color=["#22c55e", "#64748b"])
 
     st.write("Our model identifies 59.33% of actual severe declines, while the baseline identifies none. However, overall accuracy is slightly lower.")
 
@@ -163,8 +129,8 @@ with t5:
 
     st.caption("Coefficients represent changes in log-odds, not direct changes in probability.")
 
-# TAB 6: METHODOLOGY
-with t6:
+# TAB 4: METHODOLOGY
+with t4:
     st.header("Research Methodology")
 
     st.markdown("""
@@ -206,30 +172,35 @@ with t6:
     Financial ratios contain some predictive information about severe stock price declines but are insufficient on their own for highly reliable predictions.
     """)
 
-# TAB 7: SOURCE CODE
-with t7:
-    st.header("Original Research Code")
+# TAB 5: SOURCE CODE
+with t5:
+    st.header("Source Code")
+
+    # Display original Colab notebook code
+    st.subheader("Data Preparation and Logistic Regression")
 
     filename = "final_AC420_Project (1).ipynb"
 
-    with open(filename, "r") as file:
+    with open(filename, "r", encoding="utf-8") as file:
         notebook = json.load(file)
-
-    number = 0
 
     for cell in notebook["cells"]:
         if cell["cell_type"] == "code":
-            number += 1
-            with st.expander(f"Code Cell {number}"):
-                st.code("".join(cell["source"]), language="python")
+            st.code("".join(cell["source"]), language="python")
 
     with open(filename, "rb") as file:
-        st.download_button("Download Original Notebook", file.read(), file_name=filename)
+        st.download_button("Download Colab Notebook", file.read(), file_name=filename)
 
-    with st.expander("Dashboard Source Code"):
-        with open("app.py", "r") as file:
-            st.code(file.read(), language="python")
+    st.divider()
+
+    # Display Streamlit dashboard deployment code
+    st.subheader("Streamlit Dashboard and Deployment Code")
+
+    with open("app.py", "r", encoding="utf-8") as file:
+        dashboard_code = file.read()
+
+    st.code(dashboard_code, language="python")
+    st.download_button("Download Dashboard Code", dashboard_code, file_name="app.py")
 
 st.divider()
 st.caption("AC420 Research Project | WRDS Compustat | Logistic Regression")
-
