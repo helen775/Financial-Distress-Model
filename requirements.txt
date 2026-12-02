@@ -1,7 +1,6 @@
 streamlit
 pandas
-matplotlib.pyplot
-seaborn
-google.colab 
-sklearn.metrics
+numpy
+scikit-learn
 joblib
+plotly
