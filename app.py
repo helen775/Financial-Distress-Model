@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 import joblib
@@ -87,8 +86,8 @@ with t2:
     c1.metric("Estimated Risk", f"{df.loc[a, 'Risk']:.1f}%")
     c2.metric("Estimated Risk", f"{df.loc[b, 'Risk']:.1f}%")
 
-    c1.write("Fiscal Year:", int(df.loc[a, "Fiscal_Year"]))
-    c2.write("Fiscal Year:", int(df.loc[b, "Fiscal_Year"]))
+    c1.caption(f"Fiscal Year: {int(df.loc[a, 'Fiscal_Year'])}")
+c2.caption(f"Fiscal Year: {int(df.loc[b, 'Fiscal_Year'])}")
 
     comparison = pd.DataFrame({"Financial Ratio": names, "Company 1": [format_ratio(f, df.loc[a, f]) for f in features], "Company 2": [format_ratio(f, df.loc[b, f]) for f in features]})
 
