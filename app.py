@@ -204,3 +204,33 @@ with t5:
 
 st.divider()
 st.caption("AC420 Research Project | WRDS Compustat | Logistic Regression")
+
+# TAB 6: Code Source & Attribution
+with t5:
+    st.header("Code Source & Attribution")
+        st.header("Research Methodology")
+
+    st.markdown("""
+    ### Code Sources, Libraries & Attribution 
+    This application was built by combining open-source Python libraries, established financial formulas, logisitc regresion modeling, and Ai-assited coding and dashboard design 
+
+    ###1. AI Assistance 
+    -LLM Code Generation
+        1.ChatGPT: Used to mock up the dashboard layout and provided recommendation on training and testing procedures
+        2.Google Gemini: Used to debug code,improve code readability, and help to explain functionality of different code segments 
+
+    ###2. Open-Source Libraries 
+    -Compustat: Used to download historical financial statement and stock market data to train our model
+    -NumPy: Used to perform calculation, handle missing or invalid values, and implement conditional logic to identify financial distress
+    -Pandas: Used to clean, organize, and marge financial data, calculate finanical ratios, and prepare teh dataset for logsitic regression
+    -Streamlit: Used to build an interactive web application that allow users to select a company and view its financial analysis
+    -Sklearn: Used for logistic regression, standardization, and model evaluation
+    
+     ###3.Mathemathical & Financial References 
+     -Logistic Regression: Calculates the probability of finanical distress 
+     -Financial Ratio Formulas: Measure Liquity, leverage, profitability, and operating efficiency 
+     -Percentage Change: Calculates historical stock price changes to determine financial distress
+     -Classification metrics: Evaluates model performan using accuracy, precession, recall, F1 score, and ROC-AUC
+     -Regression Coefficient Analysis: Determines how each financial ratio contributes to predicted finacial distress risk
+     -Stock Split Adjustment: Use
+    """)
